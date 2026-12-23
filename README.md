@@ -1,19 +1,45 @@
 # EnglishFlow
 
-A vocabulary-learning platform with spaced repetition (SM-2), quizzes, decks, and progress tracking. Coordinated clients share one API:
+[![CI](https://github.com/qobulovasror/englishflow/actions/workflows/ci.yml/badge.svg)](https://github.com/qobulovasror/englishflow/actions/workflows/ci.yml)
+![NestJS](https://img.shields.io/badge/NestJS-10-E0234E)
+![Vue](https://img.shields.io/badge/Vue-3-4FC08D)
+![Flutter](https://img.shields.io/badge/Flutter-3-02569B)
 
-| Layer | Stack | Path |
+Learn English vocabulary and keep it. EnglishFlow schedules each word for review just before you are likely to forget it, and works on the web, on your phone and inside the browser.
+
+![Dashboard with today's plan, streak and daily goal](docs/screenshots/dashboard.png)
+
+## Features
+
+- **Spaced repetition.** The SM-2 algorithm plans every review from how well you remembered the word.
+- **Save words while reading.** Select a word on any page and the browser extension adds it with a definition, example and pronunciation.
+- **Several quiz modes.** Both translation directions, typing, fill in the gap, listening, past mistakes and difficult words. The server grades every quiz.
+- **Decks.** Ready-made decks by CEFR level, your own decks, and shared decks you can copy.
+- **Import and export.** CSV and TSV import with a preview, and Anki-compatible text export.
+- **Offline reviews** in the mobile app, synced when you reconnect.
+- **Progress.** Streaks, daily goals, trends, and the words you keep forgetting.
+- **Admin panel** for users, decks, words and monitoring.
+
+![Deck library filtered by CEFR level](docs/screenshots/library.png)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    W["Web app<br/>Vue 3"] --> API
+    M["Mobile app<br/>Flutter"] --> API
+    X["Browser extension<br/>WXT"] --> API
+    API["REST API<br/>NestJS, Prisma"] --> DB[(PostgreSQL)]
+```
+
+| Part | Stack | Path |
 |------|-------|------|
-| **Backend** | NestJS 10 · Prisma 5 · PostgreSQL 16 · JWT · RBAC | `src/`, `prisma/` |
-| **Web** | Vue 3 · Pinia · Vite · Tailwind | `frontend/` |
-| **Mobile** | Flutter 3.2 · Riverpod · Dio · GoRouter | `mobile/` |
-| **Extension** | WXT · Vue 3 (save words while browsing) | `extension/` |
+| API | NestJS 10, Prisma 5, PostgreSQL 16 | `src/`, `prisma/` |
+| Web | Vue 3, Pinia, Vite, Tailwind CSS | `frontend/` |
+| Mobile | Flutter, Riverpod, Dio, GoRouter | `mobile/` |
+| Extension | WXT, Vue 3 | `extension/` |
 
-See **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** for request flow, response envelope, schema, and deployment notes.
-
-Uzbek tilidagi qo‘llanmalar: [foydalanuvchi interfeysidagi o‘zgarishlar](docs/UI_CHANGES.md) va [texnik asoslar hamda joriy etish](docs/TECHNICAL_FOUNDATIONS.md).
-
----
+Request flow, database schema and deployment are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Quick start
 
@@ -26,9 +52,12 @@ Uzbek tilidagi qo‘llanmalar: [foydalanuvchi interfeysidagi o‘zgarishlar](doc
 ### 1. Backend
 
 ```bash
+git clone https://github.com/qobulovasror/englishflow.git
+cd englishflow
+
 # 1. Env file
 cp .env.example .env
-# Edit JWT_SECRET to a strong random string (the script below generates one)
+# Set JWT_SECRET to the random string this prints
 node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 
 # 2. Postgres
@@ -37,20 +66,24 @@ docker compose up -d postgres
 # 3. Install + migrate + run
 npm install
 npx prisma migrate deploy
+npm run prisma:seed        # starter decks and a demo account
 npm run start:dev
 ```
 
 Backend is now on `http://localhost:3000`. Swagger UI: `http://localhost:3000/docs`.
+
+Outside production the seed creates a demo account: `demo@englishflow.com` / `password123`.
 
 ### 2. Frontend
 
 ```bash
 cd frontend
 npm install
+echo "VITE_API_URL=http://localhost:3000" > .env
 npm run dev
 ```
 
-Open `http://localhost:5173`. The Vite dev server proxies API calls to `http://localhost:3000`.
+Open `http://localhost:5173`.
 
 ### 3. Mobile
 
@@ -61,6 +94,25 @@ flutter pub get
 # Override at run time if needed:
 flutter run --dart-define=BASE_URL=http://10.0.2.2:3000
 ```
+
+### 4. Browser extension
+
+```bash
+cd extension
+npm install
+npm run dev
+```
+
+See [extension/README.md](extension/README.md) for loading it in Chrome, Edge or Firefox.
+
+### Everything in Docker
+
+```bash
+cp .env.example .env   # set JWT_SECRET first
+docker compose up -d --build
+```
+
+The web app is on `http://localhost:8081`.
 
 ---
 
@@ -210,3 +262,10 @@ The PostgreSQL integration fixtures share a small set of test rows. The account-
 2. Run lint/build/test for the layer you changed (backend: `npm run lint && npm test && npm run test:e2e`; web: `npm run lint && npm run type-check`; mobile: `flutter analyze && flutter test`). Backend + web are ESLint + Prettier gated in CI.
 3. If you change the backend API: run `npm run openapi` and commit the regenerated `openapi.json`, and update the matching interface in `frontend/src/types/index.ts`.
 4. CI (`.github/workflows/ci.yml`) verifies the same on every push.
+
+---
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- In Uzbek: [interface changes](docs/UI_CHANGES.md), [technical foundations](docs/TECHNICAL_FOUNDATIONS.md), [roadmap](docs/ROADMAP.md)
