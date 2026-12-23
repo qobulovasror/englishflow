@@ -138,7 +138,9 @@ async function handle401(error: AxiosError<ApiErrorEnvelope>): Promise<unknown> 
     original.url?.endsWith('/auth/refresh') ||
     original.url?.endsWith('/auth/logout')
   ) {
-    if (status === 401) {
+    // A 401 on a retry (fresh token) is about the request itself, e.g. a wrong
+    // current password, so the session stays.
+    if (status === 401 && !original?._retried) {
       clearSession()
       redirectToLogin()
     }

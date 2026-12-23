@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:englishflow/features/auth/providers/auth_provider.dart';
 import 'package:englishflow/features/progress/models/progress_state.dart';
 import 'package:englishflow/features/progress/services/progress_service.dart';
 
 final progressProvider =
     StateNotifierProvider<ProgressNotifier, ProgressState>((ref) {
+  // Reset when the signed-in user changes.
+  ref.watch(authProvider.select((s) => s.user?.id));
   return ProgressNotifier(ref.watch(progressServiceProvider));
 });
 

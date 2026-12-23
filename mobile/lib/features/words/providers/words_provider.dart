@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:englishflow/features/auth/providers/auth_provider.dart';
 import 'package:englishflow/features/words/models/words_state.dart';
 import 'package:englishflow/features/words/services/words_service.dart';
 
 final wordsProvider = StateNotifierProvider<WordsNotifier, WordsState>((ref) {
+  // Reset when the signed-in user changes.
+  ref.watch(authProvider.select((s) => s.user?.id));
   return WordsNotifier(ref.watch(wordsServiceProvider));
 });
 

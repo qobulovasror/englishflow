@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:englishflow/features/auth/providers/auth_provider.dart';
 import 'package:englishflow/features/test/models/test_state.dart';
 import 'package:englishflow/features/test/models/quiz_model.dart';
 import 'package:englishflow/features/test/services/test_service.dart';
@@ -7,6 +8,8 @@ import 'dart:async';
 import 'dart:convert';
 
 final testProvider = StateNotifierProvider<TestNotifier, TestState>((ref) {
+  // Reset when the signed-in user changes.
+  ref.watch(authProvider.select((s) => s.user?.id));
   return TestNotifier(
     ref.watch(testServiceProvider),
     ref.watch(tokenStorageProvider),

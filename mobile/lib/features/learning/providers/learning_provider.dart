@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:englishflow/features/auth/providers/auth_provider.dart';
 import 'package:englishflow/features/learning/models/learning_state.dart';
 import 'package:englishflow/features/learning/services/learning_service.dart';
 
 final learningProvider =
     StateNotifierProvider<LearningNotifier, LearningState>((ref) {
+  // Reset when the signed-in user changes.
+  ref.watch(authProvider.select((s) => s.user?.id));
   return LearningNotifier(ref.watch(learningServiceProvider));
 });
 

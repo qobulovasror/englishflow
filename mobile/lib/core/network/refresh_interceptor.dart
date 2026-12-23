@@ -44,7 +44,9 @@ class RefreshInterceptor extends Interceptor {
         options.extra['__retried'] != true;
 
     if (!shouldTry) {
-      if (response?.statusCode == 401) {
+      // A 401 on a retry (fresh token) is about the request itself, e.g. a
+      // wrong current password, so the session stays.
+      if (response?.statusCode == 401 && options.extra['__retried'] != true) {
         await _expireSession();
       }
       return handler.next(err);
