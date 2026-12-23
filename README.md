@@ -269,3 +269,7 @@ The PostgreSQL integration fixtures share a small set of test rows. The account-
 
 - [Architecture](docs/ARCHITECTURE.md)
 - In Uzbek: [interface changes](docs/UI_CHANGES.md), [technical foundations](docs/TECHNICAL_FOUNDATIONS.md), [roadmap](docs/ROADMAP.md)
+
+## License
+
+[MIT](LICENSE). Vocabulary built with `scripts/build-vocab` comes from Wiktionary and is [CC BY-SA 4.0](scripts/build-vocab/README.md#licensing--attribution).
